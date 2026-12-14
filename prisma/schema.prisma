@@ -1,0 +1,346 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Roles {
+  id          String       @id @default(cuid())
+  name        String       @unique // "SUPER_ADMIN" | "PANCHAYAT_SECRETARY" | "EDITOR"
+  labelHi     String
+  labelEn     String
+  permissions String[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  users       AdminUsers[]
+}
+
+model AdminUsers {
+  id           String      @id @default(cuid())
+  email        String      @unique
+  nameHi       String
+  nameEn       String
+  passwordHash String
+  roleId       String
+  role         Roles       @relation(fields: [roleId], references: [id])
+  isActive     Boolean     @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  deletedAt    DateTime?
+  auditLogs    AuditLogs[]
+
+  @@index([roleId])
+}
+
+model VillageInformation {
+  id               String   @id @default(cuid())
+  slug             String   @unique
+  section          String   // "intro" | "history" | "geography" | "demographics"
+  titleHi          String
+  titleEn          String
+  descriptionHi    String   @db.Text
+  descriptionEn    String   @db.Text
+  lgdCode          String?
+  population       Int?
+  households       Int?
+  areaHectares     Float?
+  literacyRate     Float?
+  pinCode          String   @default("273402")
+  isVerified       Boolean  @default(false)
+  sourceLabel      String?
+  updatedAt        DateTime @updatedAt
+  createdAt        DateTime @default(now())
+}
+
+model PanchayatRepresentatives {
+  id            String    @id @default(cuid())
+  nameHi        String
+  nameEn        String
+  roleHi        String
+  roleEn        String
+  category      String    // "PRADHAN" | "MEMBER" | "SECRETARY" | "FORMER"
+  wardNumber    String?
+  contactPublic String?   // Only official office contact, never private citizen data
+  emailPublic   String?
+  photoUrl      String?
+  sourceLabel   String?
+  isVerified    Boolean   @default(false)
+  displayOrder  Int       @default(0)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  deletedAt     DateTime?
+
+  @@index([category, displayOrder])
+}
+
+model DevelopmentProjects {
+  id            String    @id @default(cuid())
+  titleHi       String
+  titleEn       String
+  descriptionHi String    @db.Text
+  descriptionEn String    @db.Text
+  category      String    // "ROADS" | "WATER" | "LIGHTS" | "SANITATION" | "OTHER"
+  status        String    @default("ONGOING") // "COMPLETED" | "ONGOING" | "PROPOSED"
+  locationHi    String?
+  locationEn    String?
+  budgetText    String?
+  beforeImgUrl  String?
+  afterImgUrl   String?
+  sourceLabel   String?
+  startDate     DateTime?
+  endDate       DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  deletedAt     DateTime?
+
+  @@index([category, status])
+}
+
+model GovernmentSchemes {
+  id                 String    @id @default(cuid())
+  titleHi            String
+  titleEn            String
+  descriptionHi      String    @db.Text
+  descriptionEn      String    @db.Text
+  eligibilityHi      String    @db.Text
+  eligibilityEn      String    @db.Text
+  documentsHi        String    @db.Text
+  documentsEn        String    @db.Text
+  benefitsHi         String    @db.Text
+  benefitsEn         String    @db.Text
+  applicationHi      String    @db.Text
+  applicationEn      String    @db.Text
+  category           String    // "AWAS" | "MGNREGA" | "PENSION" | "OTHER"
+  officialUrl        String
+  isActive           Boolean   @default(true)
+  lastUpdatedAt      DateTime  @default(now())
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  deletedAt          DateTime?
+
+  @@index([category, isActive])
+}
+
+model Meetings {
+  id             String             @id @default(cuid())
+  titleHi        String
+  titleEn        String
+  agendaHi       String             @db.Text
+  agendaEn       String             @db.Text
+  proceedingsHi  String?            @db.Text
+  proceedingsEn  String?            @db.Text
+  venueHi        String
+  venueEn        String
+  meetingDate    DateTime
+  status         String             @default("UPCOMING") // "UPCOMING" | "COMPLETED" | "CANCELLED"
+  externalUrl    String?            // Approved Google Meet / VC URL added by Admin
+  isPublished    Boolean            @default(true)
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  deletedAt      DateTime?
+  documents      MeetingDocuments[]
+
+  @@index([status, meetingDate])
+}
+
+model MeetingDocuments {
+  id        String   @id @default(cuid())
+  meetingId String
+  meeting   Meetings @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  titleHi   String
+  titleEn   String
+  fileUrl   String
+  fileType  String   @default("PDF")
+  createdAt DateTime @default(now())
+
+  @@index([meetingId])
+}
+
+model Notices {
+  id            String    @id @default(cuid())
+  titleHi       String
+  titleEn       String
+  descriptionHi String    @db.Text
+  descriptionEn String    @db.Text
+  category      String    @default("NOTICE") // "NOTICE" | "ANNOUNCEMENT" | "CIRCULAR"
+  attachmentUrl String?
+  publishedAt   DateTime  @default(now())
+  expiresAt     DateTime?
+  isPinned      Boolean   @default(false)
+  isPublished   Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  deletedAt     DateTime?
+
+  @@index([isPublished, publishedAt])
+}
+
+model GalleryCategories {
+  id        String         @id @default(cuid())
+  slug      String         @unique
+  nameHi    String
+  nameEn    String
+  sortOrder Int            @default(0)
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+  media     GalleryMedia[]
+}
+
+model GalleryMedia {
+  id           String            @id @default(cuid())
+  categoryId   String
+  category     GalleryCategories @relation(fields: [categoryId], references: [id])
+  mediaType    String            // "IMAGE" | "VIDEO" | "YOUTUBE"
+  url          String
+  thumbnailUrl String?
+  captionHi    String
+  captionEn    String
+  uploadedAt   DateTime          @default(now())
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+  deletedAt    DateTime?
+
+  @@index([categoryId, mediaType])
+}
+
+model Schools {
+  id            String    @id @default(cuid())
+  nameHi        String
+  nameEn        String
+  level         String    // "PRIMARY" | "UPPER_PRIMARY" | "SECONDARY" | "COACHING"
+  descriptionHi String    @db.Text
+  descriptionEn String    @db.Text
+  facilitiesHi  String?   @db.Text
+  facilitiesEn  String?   @db.Text
+  addressHi     String
+  addressEn     String
+  photoUrl      String?
+  sourceLabel   String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  deletedAt     DateTime?
+}
+
+model Temples {
+  id            String    @id @default(cuid())
+  nameHi        String
+  nameEn        String
+  descriptionHi String    @db.Text
+  descriptionEn String    @db.Text
+  locationHi    String
+  locationEn    String
+  photoUrl      String?
+  videoUrl      String?
+  festivalsHi   String?
+  festivalsEn   String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  deletedAt     DateTime?
+}
+
+model ImportantPlaces {
+  id            String    @id @default(cuid())
+  nameHi        String
+  nameEn        String
+  category      String
+  descriptionHi String    @db.Text
+  descriptionEn String    @db.Text
+  latitude      Float?
+  longitude     Float?
+  photoUrl      String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  deletedAt     DateTime?
+}
+
+model CitizenComplaints {
+  id           String             @id @default(cuid())
+  trackingCode String             @unique
+  citizenName  String             // Never exposed publicly
+  citizenPhone String             // Never exposed publicly
+  villageName  String
+  type         String             @default("COMPLAINT") // "COMPLAINT" | "SUGGESTION"
+  category     String
+  subject      String
+  description  String             @db.Text
+  status       String             @default("SUBMITTED") // "SUBMITTED" | "UNDER_REVIEW" | "IN_PROGRESS" | "RESOLVED" | "REJECTED"
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+  updates      ComplaintUpdates[]
+
+  @@index([trackingCode, status])
+}
+
+model ComplaintUpdates {
+  id          String            @id @default(cuid())
+  complaintId String
+  complaint   CitizenComplaints @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  status      String
+  remarksHi   String
+  remarksEn   String
+  updatedBy   String
+  createdAt   DateTime          @default(now())
+
+  @@index([complaintId])
+}
+
+model ImportantLinks {
+  id            String   @id @default(cuid())
+  titleHi       String
+  titleEn       String
+  descriptionHi String
+  descriptionEn String
+  url           String
+  category      String   @default("GOVERNMENT")
+  sortOrder     Int      @default(0)
+  isOfficialGov Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model ContactInformation {
+  id          String   @id @default(cuid())
+  labelHi     String
+  labelEn     String
+  value       String
+  type        String   // "OFFICE" | "EMERGENCY" | "HELPDESK" | "EMAIL" | "ADDRESS"
+  isEmergency Boolean  @default(false)
+  sortOrder   Int      @default(0)
+  updatedAt   DateTime @updatedAt
+}
+
+model WebsiteSettings {
+  id                  String   @id @default("default")
+  siteTitleHi         String
+  siteTitleEn         String
+  taglineHi           String
+  taglineEn           String
+  defaultLocale       String   @default("hi")
+  logoUrl             String?
+  contactEmail        String?
+  officeAddressHi     String
+  officeAddressEn     String
+  footerNoteHi        String
+  footerNoteEn        String
+  seoDescriptionHi    String
+  seoDescriptionEn    String
+  socialLinksJson     String?  @db.Text
+  updatedAt           DateTime @updatedAt
+}
+
+model AuditLogs {
+  id         String      @id @default(cuid())
+  adminId    String?
+  admin      AdminUsers? @relation(fields: [adminId], references: [id])
+  action     String      // "CREATE" | "UPDATE" | "DELETE" | "LOGIN"
+  entity     String
+  entityId   String?
+  detail     String?
+  createdAt  DateTime    @default(now())
+
+  @@index([entity, createdAt])
+}

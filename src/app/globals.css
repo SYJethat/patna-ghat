@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+:root {
+  --gp-red-deep: #7f1d1d;
+  --gp-orange: #c2410c;
+  --gp-cream: #fffbf5;
+  --gp-gold: #f59e0b;
+  --gp-text: #1f2937;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 17px;
+}
+
+body {
+  background-color: var(--gp-cream);
+  color: var(--gp-text);
+  font-family: var(--font-noto-devanagari), var(--font-inter), system-ui, sans-serif;
+}
+
+/* GIGW / WCAG Accessibility Classes */
+html.gigw-monochrome {
+  filter: grayscale(100%);
+}
+html.gigw-high-saturate {
+  filter: saturate(180%);
+}
+html.gigw-low-saturate {
+  filter: saturate(45%);
+}
+html.gigw-invert {
+  filter: invert(100%) hue-rotate(180deg);
+}
+html.gigw-dark body {
+  background-color: #111827 !important;
+  color: #f9fafb !important;
+}
+html.gigw-line-height * {
+  line-height: 1.9 !important;
+}
+html.gigw-text-spacing * {
+  letter-spacing: 0.06em !important;
+  word-spacing: 0.14em !important;
+}
+html.gigw-highlight-links a {
+  outline: 2px solid #f59e0b !important;
+  background-color: #fef3c7 !important;
+  color: #7f1d1d !important;
+  text-decoration: underline !important;
+}
+html.gigw-dyslexia * {
+  font-family: "Arial", "Verdana", sans-serif !important;
+}
+html.gigw-hide-images img {
+  opacity: 0.05 !important;
+}
+html.gigw-big-cursor,
+html.gigw-big-cursor * {
+  cursor: crosshair !important;
+}
+html.gigw-pause-anim *,
+html.gigw-pause-anim *::before,
+html.gigw-pause-anim *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+
+@keyframes gp-marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-gp-marquee {
+  animation: gp-marquee 38s linear infinite;
+}
+
+.animate-gp-marquee:hover {
+  animation-play-state: paused;
+}
