@@ -1,0 +1,8 @@
+node_modules/
+dist/
+gram-panchayat-patna/
+*.tsbuildinfo
+.DS_Store
+.env
+.env*.local
+public/images.zip
